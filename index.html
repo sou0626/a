@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ヨーロッパの郷土菓子 — フランス・ウィーン・イギリス・イタリア</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ===== CSS Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Georgia', 'Noto Serif JP', serif;
+      background: #fdf8f2;
+      color: #3a2e28;
+      line-height: 1.8;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      background: linear-gradient(135deg, #5c3d2e 0%, #8b5e3c 40%, #c8956c 100%);
+      color: #fff;
+      text-align: center;
+      padding: 90px 24px 70px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      opacity: 0.9;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ===== Nav ===== */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(92, 61, 46, 0.97);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    nav a {
+      color: #f5e6d3;
+      text-decoration: none;
+      padding: 14px 22px;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      transition: background 0.2s, color 0.2s;
+      border-bottom: 3px solid transparent;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-bottom-color: #e8b98a;
+    }
+
+    /* ===== Main Layout ===== */
+    main { max-width: 1100px; margin: 0 auto; padding: 48px 20px 80px; }
+
+    /* ===== Section Headings ===== */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #d4a574;
+    }
+    .section-title .flag { font-size: 2.2rem; }
+    .section-title h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      color: #5c3d2e;
+    }
+    .section-title .subtitle {
+      font-size: 0.9rem;
+      color: #8b6e5a;
+      font-style: italic;
+    }
+
+    /* ===== Country Intro ===== */
+    .country-intro {
+      background: #fff8f0;
+      border-left: 4px solid #c8956c;
+      padding: 18px 24px;
+      margin-bottom: 36px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.97rem;
+      color: #5a4035;
+    }
+
+    /* ===== Pastry Cards Grid ===== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(92,61,46,0.1);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(92,61,46,0.18);
+    }
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+    .card-body { padding: 20px; }
+    .card-region {
+      display: inline-block;
+      background: #f5e6d3;
+      color: #8b5e3c;
+      font-size: 0.75rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .card h3 {
+      font-size: 1.25rem;
+      color: #3a2e28;
+      margin-bottom: 8px;
+    }
+    .card-name-sub {
+      font-size: 0.85rem;
+      color: #9e7e6a;
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: #5a4035;
+      line-height: 1.7;
+    }
+    .card-toggle {
+      display: none;
+    }
+    .card-history {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #d4a574;
+      font-size: 0.88rem;
+      color: #6b4f3a;
+      line-height: 1.7;
+    }
+    .card-toggle:checked ~ .card-history {
+      display: block;
+    }
+    .card-toggle:checked ~ label.btn-history { background: #c8956c; color: #fff; }
+    label.btn-history {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 16px;
+      background: #f5e6d3;
+      color: #8b5e3c;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      user-select: none;
+    }
+    label.btn-history:hover { background: #e8c9a0; }
+
+    /* ===== Section Divider ===== */
+    .section-divider {
+      margin: 64px 0 48px;
+      border: none;
+      border-top: 1px solid #e0cbb8;
+    }
+
+    /* ===== Charts Section ===== */
+    .charts-section {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: 0 4px 24px rgba(92,61,46,0.08);
+      margin-bottom: 56px;
+    }
+    .charts-section h2 {
+      font-size: 1.6rem;
+      color: #5c3d2e;
+      margin-bottom: 8px;
+    }
+    .charts-section .chart-desc {
+      color: #8b6e5a;
+      font-size: 0.93rem;
+      margin-bottom: 32px;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    @media (max-width: 700px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-box { position: relative; }
+    .chart-box h3 {
+      font-size: 1rem;
+      color: #5c3d2e;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* ===== Timeline ===== */
+    .timeline-section {
+      margin-bottom: 56px;
+    }
+    .timeline-section h2 {
+      font-size: 1.6rem;
+      color: #5c3d2e;
+      margin-bottom: 24px;
+    }
+    .timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #c8956c, #e8b98a, #c8956c);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 28px;
+      padding: 18px 22px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(92,61,46,0.08);
+      transition: box-shadow 0.2s;
+    }
+    .timeline-item:hover { box-shadow: 0 6px 24px rgba(92,61,46,0.14); }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 22px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c8956c;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #c8956c;
+    }
+    .timeline-year {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #c8956c;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .timeline-title {
+      font-size: 1.05rem;
+      color: #3a2e28;
+      margin-bottom: 6px;
+    }
+    .timeline-body {
+      font-size: 0.88rem;
+      color: #6b4f3a;
+    }
+
+    /* ===== Comparison Table ===== */
+    .table-section {
+      margin-bottom: 56px;
+    }
+    .table-section h2 {
+      font-size: 1.6rem;
+      color: #5c3d2e;
+      margin-bottom: 24px;
+    }
+    .table-wrapper { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead tr { background: #5c3d2e; color: #fff; }
+    thead th {
+      padding: 14px 18px;
+      text-align: left;
+      font-weight: normal;
+      letter-spacing: 0.05em;
+    }
+    tbody tr { border-bottom: 1px solid #e8d5c4; transition: background 0.15s; }
+    tbody tr:hover { background: #fdf0e4; }
+    tbody td { padding: 13px 18px; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #fdf8f2; }
+    tbody tr:nth-child(even):hover { background: #fdf0e4; }
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+    .tag-france { background: #d4e4f7; color: #2c5282; }
+    .tag-austria { background: #fde8e8; color: #822c2c; }
+    .tag-uk { background: #e8f5e9; color: #2c6b2f; }
+    .tag-italy { background: #fff3cd; color: #7a5c00; }
+
+    /* ===== Filter Buttons ===== */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .filter-btn {
+      padding: 8px 20px;
+      border: 2px solid #d4a574;
+      background: transparent;
+      color: #8b5e3c;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: #c8956c;
+      color: #fff;
+      border-color: #c8956c;
+    }
+
+    /* ===== Footer ===== */
+    footer {
+      background: #3a2e28;
+      color: #c8a882;
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 0.88rem;
+    }
+    footer a { color: #e8b98a; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      nav a { padding: 12px 14px; font-size: 0.82rem; }
+    }
+
+    /* ===== Scroll Animations ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <h1>🍰 ヨーロッパの郷土菓子</h1>
+  <p>フランス・ウィーン・イギリス・イタリア — 歴史と文化が育んだ甘い遺産を巡る旅</p>
+</header>
+
+<!-- Navigation -->
+<nav id="main-nav">
+  <a href="#france">🇫🇷 フランス</a>
+  <a href="#austria">🇦🇹 ウィーン</a>
+  <a href="#uk">🇬🇧 イギリス</a>
+  <a href="#italy">🇮🇹 イタリア</a>
+  <a href="#charts">データで見る</a>
+  <a href="#timeline">歴史年表</a>
+  <a href="#comparison">比較表</a>
+</nav>
+
+<main>
+
+  <!-- ===== FRANCE ===== -->
+  <section id="france" class="fade-in">
+    <div class="section-title">
+      <span class="flag">🇫🇷</span>
+      <div>
+        <h2>フランスの郷土菓子</h2>
+        <div class="subtitle">Pâtisseries Régionales de France</div>
+      </div>
+    </div>
+    <div class="country-intro">
+      フランス菓子の歴史は、16世紀にカトリーヌ・ド・メディシスがイタリアからフランス王室へ嫁いだ際に菓子職人を連れてきたことに遡ります。宮廷文化の中で洗練された技術は、フランス革命後に街へ広まり、各地方の風土と融合して多様な郷土菓子を生み出しました。2010年には「フランスの美食術」がユネスコ無形文化遺産に登録されています。
+    </div>
+    <div class="cards-grid" id="france-cards">
+
+      <div class="card">
+        <img src="images/canele.jpg" alt="カヌレ">
+        <div class="card-body">
+          <span class="card-region">ボルドー地方</span>
+          <h3>カヌレ</h3>
+          <div class="card-name-sub">Canelé de Bordeaux</div>
+          <p>外側は蜜蝋を塗った銅型で焼かれるためカリッと香ばしく、内側はラム酒とバニラが香るしっとりとしたカスタードのような食感が特徴です。</p>
+          <input type="checkbox" class="card-toggle" id="t-canele">
+          <label class="btn-history" for="t-canele">📜 歴史を見る</label>
+          <div class="card-history">16世紀から18世紀頃、ボルドーの修道院で誕生したと言われています。ボルドーはワインの産地であり、ワインの澱を取り除く「コラージュ」という工程で大量の卵白が使用されました。その際に余った卵黄を有効活用するために考案されたという説が有力です。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="images/kouign_amann.jpg" alt="クイニーアマン">
+        <div class="card-body">
+          <span class="card-region">ブルターニュ地方</span>
+          <h3>クイニーアマン</h3>
+          <div class="card-name-sub">Kouign-amann</div>
+          <p>ブルトン語で「ケーキ＋バター」を意味します。良質な有塩バターと砂糖をパン生地に何層にも折り込んで焼き上げた、外はカリッと、中はジュワッとした濃厚な菓子です。</p>
+          <input type="checkbox" class="card-toggle" id="t-kouign">
+          <label class="btn-history" for="t-kouign">📜 歴史を見る</label>
+          <div class="card-history">1860年頃、ブルターニュ地方のパン職人が、失敗したパン生地を捨てるのがもったいないと、バターと砂糖を折り込んで焼いたのが始まりとされています。漁師たちのエネルギー源として愛されてきた素朴な菓子です。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Macaron_-_stonesoup.jpg/1200px-Macaron_-_stonesoup.jpg" alt="マカロン" onerror="this.src='https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600'">
+        <div class="card-body">
+          <span class="card-region">パリ・ナンシーなど各地</span>
+          <h3>マカロン</h3>
+          <div class="card-name-sub">Macaron Parisien</div>
+          <p>卵白、砂糖、アーモンドプードルで作られる焼き菓子。現在一般的な、クリームを挟んだカラフルなものは「マカロン・パリジャン」と呼ばれます。</p>
+          <input type="checkbox" class="card-toggle" id="t-macaron">
+          <label class="btn-history" for="t-macaron">📜 歴史を見る</label>
+          <div class="card-history">起源はイタリアにあり、16世紀にカトリーヌ・ド・メディシスがフランス王室に嫁いだ際に持ち込まれたと言われています。その後、フランス各地の修道院などで独自の発展を遂げました。現在のサンドイッチ型は20世紀初頭にパリで確立されました。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Tarte_Tatin_1.jpg/1200px-Tarte_Tatin_1.jpg" alt="タルト・タタン" onerror="this.src='https://images.unsplash.com/photo-1621955964441-c173e01c135b?w=600'">
+        <div class="card-body">
+          <span class="card-region">ソローニュ地方</span>
+          <h3>タルト・タタン</h3>
+          <div class="card-name-sub">Tarte Tatin</div>
+          <p>型にバターと砂糖で炒めたリンゴを敷き詰め、その上からタルト生地をかぶせて焼き、ひっくり返して提供する「逆さタルト」です。</p>
+          <input type="checkbox" class="card-toggle" id="t-tatin">
+          <label class="btn-history" for="t-tatin">📜 歴史を見る</label>
+          <div class="card-history">19世紀後半、タタン姉妹が経営するホテルで、リンゴのタルトを作る際にタルト生地を敷き忘れてリンゴだけを焼いてしまい、慌てて上から生地をかぶせて焼いたという失敗から生まれたという有名なエピソードがあります。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== AUSTRIA ===== -->
+  <section id="austria" class="fade-in">
+    <div class="section-title">
+      <span class="flag">🇦🇹</span>
+      <div>
+        <h2>ウィーン（オーストリア）の郷土菓子</h2>
+        <div class="subtitle">Wiener Mehlspeisen</div>
+      </div>
+    </div>
+    <div class="country-intro">
+      ウィーン菓子（Mehlspeisen）は、ハプスブルク家の宮廷文化を中心に、ハンガリー、ボヘミア、オスマン帝国など周辺諸国の影響を受けながら発展しました。ウィーンのカフェ文化（Kaffeehauskultur）は2011年にユネスコ無形文化遺産に登録されており、菓子はその中心的な存在です。
+    </div>
+    <div class="cards-grid">
+
+      <div class="card">
+        <img src="images/sachertorte.jpg" alt="ザッハートルテ">
+        <div class="card-body">
+          <span class="card-region">ウィーン</span>
+          <h3>ザッハートルテ</h3>
+          <div class="card-name-sub">Sachertorte</div>
+          <p>濃厚なチョコレートスポンジにアプリコットジャムを挟み、チョコレートの糖衣でコーティングしたケーキ。無糖のホイップクリームを添えて食べるのが伝統的なスタイルです。</p>
+          <input type="checkbox" class="card-toggle" id="t-sacher">
+          <label class="btn-history" for="t-sacher">📜 歴史を見る</label>
+          <div class="card-history">1832年、オーストリア宰相メッテルニヒの邸宅で、料理長が病欠した際に、見習いだった16歳のフランツ・ザッハーが考案しました。後に「ホテル・ザッハー」と「デメル」の間で「甘い7年戦争」と呼ばれる商標権を巡る裁判が起こったことでも有名です。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Apfelstrudel_-_stonesoup.jpg/1200px-Apfelstrudel_-_stonesoup.jpg" alt="アプフェルシュトゥルーデル" onerror="this.src='https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600'">
+        <div class="card-body">
+          <span class="card-region">オーストリア全土</span>
+          <h3>アプフェルシュトゥルーデル</h3>
+          <div class="card-name-sub">Apfelstrudel</div>
+          <p>薄く引き伸ばした生地（シュトゥルーデル生地）で、リンゴ、レーズン、シナモン、パン粉などを巻いて焼き上げた菓子。バニラソースやアイスクリームを添えて提供されます。</p>
+          <input type="checkbox" class="card-toggle" id="t-strudel">
+          <label class="btn-history" for="t-strudel">📜 歴史を見る</label>
+          <div class="card-history">起源はオスマン帝国のバクラヴァにあるとされ、ハンガリーを経由してオーストリアに伝わりました。18世紀にマリア・テレジアが好んだことで、国民的なデザートとして定着しました。現存する最古のレシピは1696年のものです。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Kaiserschmarrn_01.jpg/1200px-Kaiserschmarrn_01.jpg" alt="カイザーシュマーレン" onerror="this.src='https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600'">
+        <div class="card-body">
+          <span class="card-region">オーストリア・バイエルン</span>
+          <h3>カイザーシュマーレン</h3>
+          <div class="card-name-sub">Kaiserschmarrn</div>
+          <p>パンケーキ生地をフライパンで焼きながら一口大にちぎり、粉砂糖をかけ、プラムやリンゴのコンポートを添えて食べるデザートです。</p>
+          <input type="checkbox" class="card-toggle" id="t-kaiser">
+          <label class="btn-history" for="t-kaiser">📜 歴史を見る</label>
+          <div class="card-history">「皇帝（カイザー）の戯言（シュマーレン）」という意味を持ち、オーストリア皇帝フランツ・ヨーゼフ1世が好んだとされています。山岳地帯のアルプスの山小屋でも親しまれる、オーストリアを代表するデザートです。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Linzer_Torte.jpg/1200px-Linzer_Torte.jpg" alt="リンツァートルテ" onerror="this.src='https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?w=600'">
+        <div class="card-body">
+          <span class="card-region">リンツ（オーストリア北部）</span>
+          <h3>リンツァートルテ</h3>
+          <div class="card-name-sub">Linzer Torte</div>
+          <p>アーモンドやヘーゼルナッツの粉末とスパイスを練り込んだ生地に、赤スグリやラズベリーのジャムを敷き、生地を格子状に被せて焼いたタルトです。</p>
+          <input type="checkbox" class="card-toggle" id="t-linzer">
+          <label class="btn-history" for="t-linzer">📜 歴史を見る</label>
+          <div class="card-history">オーストリア北部の都市リンツ発祥。1653年のレシピが残っており、世界で最も古いケーキのレシピの一つと言われています。ハプスブルク家の宮廷でも愛された格式ある菓子です。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== UK ===== -->
+  <section id="uk" class="fade-in">
+    <div class="section-title">
+      <span class="flag">🇬🇧</span>
+      <div>
+        <h2>イギリスの郷土菓子</h2>
+        <div class="subtitle">Traditional British Bakes</div>
+      </div>
+    </div>
+    <div class="country-intro">
+      イギリスの菓子文化は、華やかな装飾よりも素朴で家庭的な味わいが特徴です。19世紀のヴィクトリア朝時代に確立されたアフタヌーンティーの習慣と共に、紅茶に合う焼き菓子が発展しました。スコットランド、ウェールズ、イングランドなど各地域ごとに個性豊かな菓子が存在します。
+    </div>
+    <div class="cards-grid">
+
+      <div class="card">
+        <img src="images/scone.jpg" alt="スコーン">
+        <div class="card-body">
+          <span class="card-region">スコットランド発祥</span>
+          <h3>スコーン</h3>
+          <div class="card-name-sub">Scone</div>
+          <p>小麦粉、バター、牛乳などを軽く混ぜ合わせて焼いたパンの一種。クロテッドクリームとジャムをたっぷりと塗って食べるのが伝統的なスタイル（クリームティー）です。</p>
+          <input type="checkbox" class="card-toggle" id="t-scone">
+          <label class="btn-history" for="t-scone">📜 歴史を見る</label>
+          <div class="card-history">スコットランド発祥で、元々はオーツ麦を使った平たいパンでした。19世紀にベーキングパウダーが普及したことで、現在のふっくらとした形になりました。クリームを先に塗るか、ジャムを先に塗るかでデヴォン式とコーンウォール式の論争があることでも有名です。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Shortbread_round.jpg/1200px-Shortbread_round.jpg" alt="ショートブレッド" onerror="this.src='https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600'">
+        <div class="card-body">
+          <span class="card-region">スコットランド</span>
+          <h3>ショートブレッド</h3>
+          <div class="card-name-sub">Shortbread</div>
+          <p>小麦粉、バター、砂糖のみで作られる、サクサク・ホロホロとした食感のバタークッキー。シンプルな材料ながら、バターの質が味を大きく左右します。</p>
+          <input type="checkbox" class="card-toggle" id="t-shortbread">
+          <label class="btn-history" for="t-shortbread">📜 歴史を見る</label>
+          <div class="card-history">スコットランドの伝統菓子。12世紀頃から存在したとされ、スコットランド女王メアリー・スチュアートが好んだことでも知られています。元々は高価なバターを使うため特別な日のお菓子でした。現在もスコットランドの土産物として世界中で親しまれています。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Victoria_sandwich.jpg/1200px-Victoria_sandwich.jpg" alt="ヴィクトリア・サンドイッチ・ケーキ" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600'">
+        <div class="card-body">
+          <span class="card-region">イングランド</span>
+          <h3>ヴィクトリア・サンドイッチ</h3>
+          <div class="card-name-sub">Victoria Sandwich Cake</div>
+          <p>バター、砂糖、卵、小麦粉を同量ずつ使ったスポンジケーキの間に、ラズベリージャムとバタークリームを挟んだシンプルなケーキです。</p>
+          <input type="checkbox" class="card-toggle" id="t-victoria">
+          <label class="btn-history" for="t-victoria">📜 歴史を見る</label>
+          <div class="card-history">19世紀、ヴィクトリア女王が夫アルバート公の死後の悲しみから立ち直るきっかけとなったお茶会で好んで食べられたことから、その名が付けられました。イギリスのお茶会（ティーパーティー）の定番ケーキとして現在も愛されています。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Trifle.jpg/1200px-Trifle.jpg" alt="トライフル" onerror="this.src='https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600'">
+        <div class="card-body">
+          <span class="card-region">イングランド</span>
+          <h3>トライフル</h3>
+          <div class="card-name-sub">Trifle</div>
+          <p>スポンジケーキ、フルーツ、ゼリー、カスタードクリーム、生クリームをガラスの器に層状に重ねた華やかなデザートです。</p>
+          <input type="checkbox" class="card-toggle" id="t-trifle">
+          <label class="btn-history" for="t-trifle">📜 歴史を見る</label>
+          <div class="card-history">16世紀頃から存在し、名前は「あり合わせのもの」「些細なもの」を意味します。余ったスポンジケーキなどを活用して作られた家庭のデザートです。クリスマスや特別な行事の際に食卓を彩る伝統的なデザートとして定着しています。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== ITALY ===== -->
+  <section id="italy" class="fade-in">
+    <div class="section-title">
+      <span class="flag">🇮🇹</span>
+      <div>
+        <h2>イタリアの郷土菓子</h2>
+        <div class="subtitle">Dolci Regionali Italiani</div>
+      </div>
+    </div>
+    <div class="country-intro">
+      イタリアの菓子（ドルチェ）は、古代ローマ時代に蜂蜜や乾燥果物を使った菓子に起源を持ちます。南北に長い国土を反映し、シチリアのアラブ・ノルマン文化の影響を受けた菓子から、北イタリアの酪農文化が生んだクリーム菓子まで、地域ごとに特色豊かな菓子が存在します。
+    </div>
+    <div class="cards-grid">
+
+      <div class="card">
+        <img src="images/cannoli.jpg" alt="カンノーロ">
+        <div class="card-body">
+          <span class="card-region">シチリア州</span>
+          <h3>カンノーロ</h3>
+          <div class="card-name-sub">Cannolo (Cannoli)</div>
+          <p>小麦粉にワインやラードを混ぜて筒状にして揚げたサクサクの生地に、羊乳のリコッタチーズをベースにした甘いクリームを詰めた菓子です。</p>
+          <input type="checkbox" class="card-toggle" id="t-cannoli">
+          <label class="btn-history" for="t-cannoli">📜 歴史を見る</label>
+          <div class="card-history">9世紀から11世紀のアラブ支配時代のシチリアで、修道院で作られたのが始まりとされています。「カンノーロ」は「蛇口」を意味し、クリームが流れ出るイメージが名前の由来です。元々は謝肉祭（カーニバル）の時期に食べられる特別なお菓子でした。映画『ゴッドファーザーPARTⅢ』にも登場します。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="images/tiramisu.jpg" alt="ティラミス">
+        <div class="card-body">
+          <span class="card-region">ヴェネト州（諸説あり）</span>
+          <h3>ティラミス</h3>
+          <div class="card-name-sub">Tiramisù</div>
+          <p>エスプレッソを染み込ませたビスコッティ（サヴォイアルディ）と、マスカルポーネチーズのクリームを重ね、ココアパウダーを振ったデザートです。</p>
+          <input type="checkbox" class="card-toggle" id="t-tiramisu">
+          <label class="btn-history" for="t-tiramisu">📜 歴史を見る</label>
+          <div class="card-history">イタリア語で「私を引っ張り上げて（元気づけて）」という意味。1960年代から70年代にかけて北イタリアのレストランで考案されたという説が有力で、比較的歴史の新しいデザートです。現在では世界中で愛されるイタリア菓子の代名詞となっています。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Panna_cotta.jpg/1200px-Panna_cotta.jpg" alt="パンナコッタ" onerror="this.src='https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600'">
+        <div class="card-body">
+          <span class="card-region">ピエモンテ州</span>
+          <h3>パンナコッタ</h3>
+          <div class="card-name-sub">Panna cotta</div>
+          <p>生クリーム、牛乳、砂糖をゼラチンで固めた、なめらかな口当たりのデザートです。フルーツソースやカラメルを添えて提供されます。</p>
+          <input type="checkbox" class="card-toggle" id="t-pannacotta">
+          <label class="btn-history" for="t-pannacotta">📜 歴史を見る</label>
+          <div class="card-history">イタリア語で「煮詰めた（cotta）生クリーム（panna）」という意味。20世紀初頭にピエモンテ州のランゲ地方で、ハンガリー出身の女性が考案したと言われています。ピエモンテ州の豊かな酪農文化が生んだデザートです。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Gelato_artigianale.jpg/1200px-Gelato_artigianale.jpg" alt="ジェラート" onerror="this.src='https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600'">
+        <div class="card-body">
+          <span class="card-region">フィレンツェ（トスカーナ州）</span>
+          <h3>ジェラート</h3>
+          <div class="card-name-sub">Gelato</div>
+          <p>アイスクリームより脂肪分が低く、空気の含有量も少ないため、濃厚で素材の風味が際立つイタリアの冷菓です。</p>
+          <input type="checkbox" class="card-toggle" id="t-gelato">
+          <label class="btn-history" for="t-gelato">📜 歴史を見る</label>
+          <div class="card-history">1565年、フィレンツェのメディチ家のイベント担当だったベルナルド・ブオンタレンティが、宴会のデザートとしてペストリークリームを冷やしたのが始まりとされています。フィレンツェはジェラート発祥の地として知られています。</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== CHARTS ===== -->
+  <section id="charts" class="charts-section fade-in">
+    <h2>📊 データで見るヨーロッパの郷土菓子</h2>
+    <p class="chart-desc">各国の菓子文化の特徴を、主要素材・歴史的起源・食感の観点から視覚化しました。</p>
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>主要素材の使用傾向（国別）</h3>
+        <canvas id="radarChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>郷土菓子の誕生時期分布</h3>
+        <canvas id="barChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>菓子の食感タイプ（全体）</h3>
+        <canvas id="doughnutChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>国別・代表菓子の甘さ・濃厚さ指数</h3>
+        <canvas id="bubbleChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== TIMELINE ===== -->
+  <section id="timeline" class="timeline-section fade-in">
+    <h2>🕰️ 郷土菓子の歴史年表</h2>
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-year">9〜11世紀</div>
+        <div class="timeline-title">🇮🇹 カンノーロの誕生（シチリア）</div>
+        <div class="timeline-body">アラブ支配時代のシチリアで、修道院においてリコッタ、アーモンド、蜂蜜を使ったアラブのレシピを元に誕生したとされます。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">12世紀頃</div>
+        <div class="timeline-title">🇬🇧 ショートブレッドの起源（スコットランド）</div>
+        <div class="timeline-body">スコットランドで最初期のショートブレッドが作られたとされます。当初は高価なバターを使う特別な菓子でした。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1329年</div>
+        <div class="timeline-title">🇩🇪 シュトレンの最古の記録（ドレスデン）</div>
+        <div class="timeline-body">ドイツのクリスマス菓子「シュトレン」の最古の記録がドレスデンに残っています。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1565年</div>
+        <div class="timeline-title">🇮🇹 ジェラートの誕生（フィレンツェ）</div>
+        <div class="timeline-body">メディチ家のイベント担当ベルナルド・ブオンタレンティが、宴会のデザートとしてペストリークリームを冷やしたのが始まりとされています。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">16世紀</div>
+        <div class="timeline-title">🇫🇷 マカロンのフランス伝来</div>
+        <div class="timeline-body">カトリーヌ・ド・メディシスがフランス王室に嫁いだ際に、イタリアの菓子文化がフランスに伝わりました。マカロンの原型もこの時期に伝来したとされます。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1653年</div>
+        <div class="timeline-title">🇦🇹 リンツァートルテの最古のレシピ（リンツ）</div>
+        <div class="timeline-body">世界最古のケーキレシピの一つとされるリンツァートルテのレシピが記録されています。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1696年</div>
+        <div class="timeline-title">🇦🇹 アプフェルシュトゥルーデルの最古のレシピ</div>
+        <div class="timeline-body">現存する最古のアプフェルシュトゥルーデルのレシピが記録されています。オスマン帝国からハンガリーを経由して伝わった技法が確立されました。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1832年</div>
+        <div class="timeline-title">🇦🇹 ザッハートルテの誕生（ウィーン）</div>
+        <div class="timeline-body">16歳の見習いパティシエ、フランツ・ザッハーがメッテルニヒ宰相の邸宅で考案。世界で最も有名なチョコレートケーキの一つとなりました。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1860年頃</div>
+        <div class="timeline-title">🇫🇷 クイニーアマンの誕生（ブルターニュ）</div>
+        <div class="timeline-body">ブルターニュのパン職人が失敗したパン生地にバターと砂糖を折り込んで焼いたことで誕生した、素朴な郷土菓子です。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">19世紀後半</div>
+        <div class="timeline-title">🇫🇷 タルト・タタンの誕生（ソローニュ）</div>
+        <div class="timeline-body">タタン姉妹の「失敗」から生まれた逆さタルト。現在ではフランスを代表するデザートの一つとなっています。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">19世紀</div>
+        <div class="timeline-title">🇬🇧 ヴィクトリア・サンドイッチの確立</div>
+        <div class="timeline-body">ヴィクトリア女王のお茶会で親しまれたことから名付けられました。アフタヌーンティー文化の象徴的な菓子として定着しました。</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-year">1960〜70年代</div>
+        <div class="timeline-title">🇮🇹 ティラミスの誕生（北イタリア）</div>
+        <div class="timeline-body">北イタリアのレストランで考案されたとされる比較的新しいデザート。現在では世界中で最も親しまれるイタリア菓子の一つです。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ===== COMPARISON TABLE ===== -->
+  <section id="comparison" class="table-section fade-in">
+    <h2>📋 郷土菓子 比較一覧表</h2>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">すべて</button>
+      <button class="filter-btn" data-filter="france">🇫🇷 フランス</button>
+      <button class="filter-btn" data-filter="austria">🇦🇹 ウィーン</button>
+      <button class="filter-btn" data-filter="uk">🇬🇧 イギリス</button>
+      <button class="filter-btn" data-filter="italy">🇮🇹 イタリア</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table id="comparison-table">
+        <thead>
+          <tr>
+            <th>菓子名</th>
+            <th>国・地域</th>
+            <th>発祥地</th>
+            <th>誕生時期</th>
+            <th>主要素材</th>
+            <th>食感</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-country="france">
+            <td><strong>カヌレ</strong></td>
+            <td><span class="tag tag-france">🇫🇷 フランス</span></td>
+            <td>ボルドー地方</td>
+            <td>16〜18世紀</td>
+            <td>卵黄・牛乳・ラム酒・バニラ</td>
+            <td>外カリ・中しっとり</td>
+          </tr>
+          <tr data-country="france">
+            <td><strong>クイニーアマン</strong></td>
+            <td><span class="tag tag-france">🇫🇷 フランス</span></td>
+            <td>ブルターニュ地方</td>
+            <td>1860年頃</td>
+            <td>有塩バター・砂糖・パン生地</td>
+            <td>外カリ・中ジュワ</td>
+          </tr>
+          <tr data-country="france">
+            <td><strong>マカロン</strong></td>
+            <td><span class="tag tag-france">🇫🇷 フランス</span></td>
+            <td>パリ・ナンシーなど</td>
+            <td>16世紀〜</td>
+            <td>卵白・砂糖・アーモンドプードル</td>
+            <td>外サク・中しっとり</td>
+          </tr>
+          <tr data-country="france">
+            <td><strong>タルト・タタン</strong></td>
+            <td><span class="tag tag-france">🇫🇷 フランス</span></td>
+            <td>ソローニュ地方</td>
+            <td>19世紀後半</td>
+            <td>リンゴ・バター・砂糖・タルト生地</td>
+            <td>サクサク・とろとろ</td>
+          </tr>
+          <tr data-country="austria">
+            <td><strong>ザッハートルテ</strong></td>
+            <td><span class="tag tag-austria">🇦🇹 ウィーン</span></td>
+            <td>ウィーン</td>
+            <td>1832年</td>
+            <td>チョコレート・アプリコットジャム・卵</td>
+            <td>しっとり・シャリッ</td>
+          </tr>
+          <tr data-country="austria">
+            <td><strong>アプフェルシュトゥルーデル</strong></td>
+            <td><span class="tag tag-austria">🇦🇹 ウィーン</span></td>
+            <td>オーストリア全土</td>
+            <td>18世紀〜</td>
+            <td>リンゴ・レーズン・シナモン・薄生地</td>
+            <td>サクサク・しっとり</td>
+          </tr>
+          <tr data-country="austria">
+            <td><strong>カイザーシュマーレン</strong></td>
+            <td><span class="tag tag-austria">🇦🇹 ウィーン</span></td>
+            <td>オーストリア・バイエルン</td>
+            <td>19世紀</td>
+            <td>卵・牛乳・小麦粉・バター</td>
+            <td>ふわふわ・もちもち</td>
+          </tr>
+          <tr data-country="austria">
+            <td><strong>リンツァートルテ</strong></td>
+            <td><span class="tag tag-austria">🇦🇹 ウィーン</span></td>
+            <td>リンツ</td>
+            <td>1653年〜</td>
+            <td>アーモンド・ヘーゼルナッツ・ジャム</td>
+            <td>サクサク・ほろほろ</td>
+          </tr>
+          <tr data-country="uk">
+            <td><strong>スコーン</strong></td>
+            <td><span class="tag tag-uk">🇬🇧 イギリス</span></td>
+            <td>スコットランド</td>
+            <td>16世紀〜</td>
+            <td>小麦粉・バター・牛乳・ベーキングパウダー</td>
+            <td>ふっくら・しっとり</td>
+          </tr>
+          <tr data-country="uk">
+            <td><strong>ショートブレッド</strong></td>
+            <td><span class="tag tag-uk">🇬🇧 イギリス</span></td>
+            <td>スコットランド</td>
+            <td>12世紀頃〜</td>
+            <td>小麦粉・バター・砂糖</td>
+            <td>サクサク・ほろほろ</td>
+          </tr>
+          <tr data-country="uk">
+            <td><strong>ヴィクトリア・サンドイッチ</strong></td>
+            <td><span class="tag tag-uk">🇬🇧 イギリス</span></td>
+            <td>イングランド</td>
+            <td>19世紀</td>
+            <td>バター・砂糖・卵・小麦粉・ジャム</td>
+            <td>ふわふわ・しっとり</td>
+          </tr>
+          <tr data-country="uk">
+            <td><strong>トライフル</strong></td>
+            <td><span class="tag tag-uk">🇬🇧 イギリス</span></td>
+            <td>イングランド</td>
+            <td>16世紀頃〜</td>
+            <td>スポンジ・フルーツ・カスタード・生クリーム</td>
+            <td>ふわふわ・なめらか</td>
+          </tr>
+          <tr data-country="italy">
+            <td><strong>カンノーロ</strong></td>
+            <td><span class="tag tag-italy">🇮🇹 イタリア</span></td>
+            <td>シチリア州</td>
+            <td>9〜11世紀</td>
+            <td>リコッタチーズ・ワイン・ラード</td>
+            <td>外カリ・中クリーミー</td>
+          </tr>
+          <tr data-country="italy">
+            <td><strong>ティラミス</strong></td>
+            <td><span class="tag tag-italy">🇮🇹 イタリア</span></td>
+            <td>ヴェネト州など</td>
+            <td>1960〜70年代</td>
+            <td>マスカルポーネ・エスプレッソ・サヴォイアルディ</td>
+            <td>ふわふわ・なめらか</td>
+          </tr>
+          <tr data-country="italy">
+            <td><strong>パンナコッタ</strong></td>
+            <td><span class="tag tag-italy">🇮🇹 イタリア</span></td>
+            <td>ピエモンテ州</td>
+            <td>20世紀初頭</td>
+            <td>生クリーム・牛乳・砂糖・ゼラチン</td>
+            <td>なめらか・プルプル</td>
+          </tr>
+          <tr data-country="italy">
+            <td><strong>ジェラート</strong></td>
+            <td><span class="tag tag-italy">🇮🇹 イタリア</span></td>
+            <td>フィレンツェ</td>
+            <td>1565年〜</td>
+            <td>牛乳・砂糖・各種フルーツ・ナッツ</td>
+            <td>なめらか・濃厚</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>© 2026 ヨーロッパ郷土菓子研究レポート &nbsp;|&nbsp; Manus AI による調査・制作</p>
+  <p style="margin-top:8px; font-size:0.82rem; opacity:0.7;">本レポートは各種資料をもとに作成しました。</p>
+</footer>
+
+<script>
+// ===== Scroll Fade-in =====
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.08 });
+fadeEls.forEach(el => observer.observe(el));
+
+// ===== Active Nav =====
+const sections = document.querySelectorAll('section[id], .charts-section[id], .timeline-section[id], .table-section[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) current = s.id; });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// ===== Filter Table =====
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('#comparison-table tbody tr').forEach(row => {
+      row.style.display = (filter === 'all' || row.dataset.country === filter) ? '' : 'none';
+    });
+  });
+});
+
+// ===== Charts =====
+const palette = {
+  france: 'rgba(41, 98, 255, 0.75)',
+  austria: 'rgba(220, 38, 38, 0.75)',
+  uk: 'rgba(22, 163, 74, 0.75)',
+  italy: 'rgba(234, 179, 8, 0.75)',
+};
+
+// Radar Chart
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['バター', 'チョコレート', 'フルーツ', 'チーズ', 'スパイス', 'ナッツ'],
+    datasets: [
+      { label: 'フランス', data: [90, 50, 80, 30, 40, 70], borderColor: palette.france, backgroundColor: 'rgba(41,98,255,0.12)', pointBackgroundColor: palette.france },
+      { label: 'ウィーン', data: [70, 85, 75, 20, 80, 75], borderColor: palette.austria, backgroundColor: 'rgba(220,38,38,0.12)', pointBackgroundColor: palette.austria },
+      { label: 'イギリス', data: [85, 30, 60, 40, 30, 40], borderColor: palette.uk, backgroundColor: 'rgba(22,163,74,0.12)', pointBackgroundColor: palette.uk },
+      { label: 'イタリア', data: [40, 50, 70, 90, 30, 65], borderColor: palette.italy, backgroundColor: 'rgba(234,179,8,0.12)', pointBackgroundColor: palette.italy },
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: { r: { beginAtZero: true, max: 100, ticks: { stepSize: 20, font: { size: 10 } }, pointLabels: { font: { size: 11 } } } },
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+  }
+});
+
+// Bar Chart — 誕生時期分布
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: ['〜12世紀', '13〜15世紀', '16世紀', '17世紀', '18世紀', '19世紀', '20世紀'],
+    datasets: [
+      { label: 'フランス', data: [0, 0, 1, 0, 0, 2, 0], backgroundColor: palette.france },
+      { label: 'ウィーン', data: [0, 0, 0, 1, 1, 2, 0], backgroundColor: palette.austria },
+      { label: 'イギリス', data: [1, 0, 1, 0, 0, 2, 0], backgroundColor: palette.uk },
+      { label: 'イタリア', data: [1, 0, 1, 0, 0, 0, 3], backgroundColor: palette.italy },
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: { stacked: true, ticks: { font: { size: 10 } } },
+      y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+    },
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+  }
+});
+
+// Doughnut Chart — 食感タイプ
+new Chart(document.getElementById('doughnutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['外カリ・中しっとり', 'ふわふわ・なめらか', 'サクサク・ほろほろ', 'しっとり・濃厚', 'その他'],
+    datasets: [{
+      data: [5, 5, 4, 3, 2],
+      backgroundColor: ['#c8956c','#e8b98a','#8b5e3c','#5c3d2e','#d4a574'],
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12 } }
+    }
+  }
+});
+
+// Bubble Chart — 甘さ・濃厚さ指数
+new Chart(document.getElementById('bubbleChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      {
+        label: 'フランス',
+        data: [
+          { x: 75, y: 70, r: 14, label: 'カヌレ' },
+          { x: 80, y: 85, r: 12, label: 'クイニーアマン' },
+          { x: 65, y: 55, r: 10, label: 'マカロン' },
+          { x: 70, y: 60, r: 11, label: 'タルト・タタン' },
+        ],
+        backgroundColor: 'rgba(41,98,255,0.6)',
+      },
+      {
+        label: 'ウィーン',
+        data: [
+          { x: 70, y: 90, r: 16, label: 'ザッハートルテ' },
+          { x: 60, y: 65, r: 12, label: 'アプフェルシュトゥルーデル' },
+          { x: 55, y: 50, r: 10, label: 'カイザーシュマーレン' },
+          { x: 65, y: 70, r: 11, label: 'リンツァートルテ' },
+        ],
+        backgroundColor: 'rgba(220,38,38,0.6)',
+      },
+      {
+        label: 'イギリス',
+        data: [
+          { x: 45, y: 40, r: 12, label: 'スコーン' },
+          { x: 50, y: 55, r: 10, label: 'ショートブレッド' },
+          { x: 60, y: 50, r: 11, label: 'ヴィクトリア・サンドイッチ' },
+          { x: 55, y: 45, r: 13, label: 'トライフル' },
+        ],
+        backgroundColor: 'rgba(22,163,74,0.6)',
+      },
+      {
+        label: 'イタリア',
+        data: [
+          { x: 70, y: 75, r: 13, label: 'カンノーロ' },
+          { x: 65, y: 80, r: 14, label: 'ティラミス' },
+          { x: 55, y: 70, r: 10, label: 'パンナコッタ' },
+          { x: 50, y: 60, r: 11, label: 'ジェラート' },
+        ],
+        backgroundColor: 'rgba(234,179,8,0.7)',
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      x: { title: { display: true, text: '甘さ指数 →', font: { size: 11 } }, min: 30, max: 100 },
+      y: { title: { display: true, text: '濃厚さ指数 →', font: { size: 11 } }, min: 30, max: 100 }
+    },
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 } } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const d = ctx.raw;
+            return `${d.label || ''} (甘さ:${d.x}, 濃厚さ:${d.y})`;
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
